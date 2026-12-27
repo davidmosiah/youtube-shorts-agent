@@ -23,20 +23,24 @@ function bool(value, fallback = false) {
   return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 }
 
+export function isDryRun(env) {
+  return String(env.YOUTUBE_DRY_RUN ?? '').trim().toLowerCase() !== 'false';
+}
+
 export function getConfig({ cwd = process.cwd(), env = process.env } = {}) {
   loadDotEnv(cwd, env);
   return {
     envPath: path.join(cwd, '.env'),
     dataDir: env.YOUTUBE_AGENT_DATA_DIR || path.join(cwd, '.agent-data'),
     youtube: {
-      dryRun: bool(env.YOUTUBE_DRY_RUN, true),
+      dryRun: isDryRun(env),
       clientId: env.YOUTUBE_CLIENT_ID || '',
       clientSecret: env.YOUTUBE_CLIENT_SECRET || '',
       accessToken: env.YOUTUBE_ACCESS_TOKEN || '',
       refreshToken: env.YOUTUBE_REFRESH_TOKEN || '',
       accessTokenExpiresIn: Number(env.YOUTUBE_ACCESS_TOKEN_EXPIRES_IN || 0),
       baseUrl: env.YOUTUBE_BASE_URL || 'https://www.googleapis.com',
-      privacyStatus: env.YOUTUBE_PRIVACY_STATUS || 'public',
+      privacyStatus: env.YOUTUBE_PRIVACY_STATUS || 'private',
       categoryId: env.YOUTUBE_CATEGORY_ID || '22',
       notifySubscribers: bool(env.YOUTUBE_NOTIFY_SUBSCRIBERS, false),
       endpoints: {

@@ -10,7 +10,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 
 import { YouTubeOfficialAdapter } from './adapters/youtube-official.js';
-import { getConfig, persistEnvValues } from './config.js';
+import { getConfig, loadDotEnv, persistEnvValues } from './config.js';
 import { runCliCommand } from './cli.js';
 import { makeError, makeResponse, toMarkdown } from './mcp-utils.js';
 import { buildAgentManifest, buildConnectionStatus, buildPrivacyAudit, formatMarkdown } from './services/agent-surfaces.js';
@@ -50,7 +50,7 @@ function registerTools(server) {
     inputSchema: { response_format: ResponseFormatSchema },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   }, async ({ response_format }) => {
-    const status = buildConnectionStatus({ env: process.env });
+    const status = buildConnectionStatus({ env: loadDotEnv() });
     return makeResponse(status, response_format, toMarkdown('YouTube Connection Status', status));
   });
 
@@ -118,7 +118,7 @@ function registerTools(server) {
       title: z.string(),
       caption: z.string().default(''),
       tags: z.array(z.string()).default([]),
-      privacy_status: z.enum(['public', 'unlisted', 'private']).default('public'),
+      privacy_status: z.enum(['public', 'unlisted', 'private']).optional(),
       contains_synthetic_media: z.boolean().default(true),
       response_format: ResponseFormatSchema
     },

@@ -75,6 +75,10 @@ Preview offline, request a free quote, then let the operator approve that exact
 purchase with `--pay`. The separate image kit verifies the WebP and safely resumes
 the same payment authorization.
 
+Uploads default to **private**. A per-upload choice (MCP `privacy_status` or CLI `--privacy`) overrides `YOUTUBE_PRIVACY_STATUS`. Check `result.raw.privacyStatus` in a dry run before publishing.
+
+**Upgrading** — Check existing `.env` files for `YOUTUBE_PRIVACY_STATUS=public`. This still requests public uploads when visibility is omitted. Only `YOUTUBE_DRY_RUN=false` enables live mode. Replace legacy values like `0` or `off` with `false` if you intend to publish.
+
 ## First Upload (dry-run walkthrough)
 
 This is the full first-run path. Every step here is **dry-run safe** — no credentials are required and nothing is sent to YouTube. The output below is captured verbatim from a real run.
@@ -145,7 +149,7 @@ youtube-shorts-agent upload-short \
     "provider": "youtube_official",
     "platformPostId": "dryrun_1780082215631",
     "releaseUrl": "https://www.youtube.com",
-    "raw": { "dryRun": true, "jobId": "youtube_1780082215631" }
+    "raw": { "dryRun": true, "jobId": "youtube_1780082215631", "privacyStatus": "private" }
   }
 }
 ```
@@ -162,7 +166,7 @@ youtube-shorts-agent list-recent --max-results 5
 { "items": [] }
 ```
 
-**Going live.** Configure OAuth (`youtube-shorts-agent auth-url --redirect-uri http://localhost:8787/callback`, then exchange the callback code for tokens), set `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET` / `YOUTUBE_ACCESS_TOKEN` / `YOUTUBE_REFRESH_TOKEN` in `.env`, re-run `doctor` until `ready_for_live_upload` is `true`, then set `YOUTUBE_DRY_RUN=false` and re-run the same `upload-short` command.
+**Going live.** Configure OAuth (`youtube-shorts-agent auth-url --redirect-uri http://localhost:8787/callback`, then exchange the callback code for tokens), set `YOUTUBE_CLIENT_ID` / `YOUTUBE_CLIENT_SECRET` / `YOUTUBE_ACCESS_TOKEN` / `YOUTUBE_REFRESH_TOKEN` in `.env`, check that `doctor` reports no missing credentials, set `YOUTUBE_DRY_RUN=false`, confirm `ready_for_live_upload` with `doctor`, and re-run the same `upload-short` command.
 
 ## MCP
 
