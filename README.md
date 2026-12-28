@@ -77,7 +77,7 @@ the same payment authorization.
 
 ## First Upload (dry-run walkthrough)
 
-This is the full first-run path. Every step here is **dry-run safe** — no credentials are required and nothing is sent to YouTube. The output below is captured verbatim from a real run.
+This is the full first-run path. Every step here is **dry-run safe** — no credentials are required and nothing is sent to YouTube. The sample output below omits the upload preview for brevity.
 
 **1. Check readiness.** With no OAuth configured, `doctor` confirms you are in dry-run mode:
 
@@ -198,6 +198,39 @@ Recommended first calls:
 1. `youtube_connection_status`
 2. `youtube_privacy_audit`
 3. `youtube_upload_short`
+
+## Studio settings for new uploads
+
+Use these optional inputs with `youtube_upload_short`. The CLI uses the same names with hyphens, for example `--made-for-kids false`. See the [MCP example](examples/studio-upload.json).
+
+| MCP input | Value |
+| --- | --- |
+| `made_for_kids` | Boolean audience declaration. Defaults to false. Review for each video. |
+| `category_id` | Numeric YouTube category ID as a string, e.g. `"27"` for Education |
+| `notify_subscribers` | Boolean. Overrides the configured notification setting. |
+| `publish_at` | Future ISO 8601 timestamp with timezone. Set `privacy_status` to `private` for scheduling. YouTube makes the video public at that time. |
+| `default_language` | Title and description language tag, e.g. `en` |
+| `default_audio_language` | Spoken language tag, e.g. `hi` |
+| `license` | `youtube` or `creativeCommon` |
+| `embeddable` | Boolean. Allow embedding on other sites. |
+| `public_stats_viewable` | Boolean. Controls extended watch page statistics. Likes visibility is separate. |
+| `paid_product_placement` | Boolean paid promotion disclosure |
+| `recording_date` | Recording timestamp with timezone, e.g. `2025-01-01T00:00:00Z` |
+| `playlist_id` | One writable playlist ID. Requires additional consent as described below. |
+
+Preview the [video metadata](https://developers.google.com/youtube/v3/docs/videos/insert) in `result.preview` before enabling live uploads. A dry run cannot verify channel eligibility, API permissions or playlist access.
+
+```bash
+YOUTUBE_DRY_RUN=true youtube-shorts-agent upload-short --video ./short.mp4 --title "Lesson 1" \
+  --privacy private --category-id 27 --default-language en --made-for-kids false \
+  --notify-subscribers false --publish-at 2099-03-01T12:00:00Z
+```
+
+**Optional playlist access** — The default OAuth scopes are unchanged. To add a video to a playlist, explicitly authorize a [playlist write scope](https://developers.google.com/youtube/v3/docs/playlistItems/insert), such as `https://www.googleapis.com/auth/youtube.force-ssl`, alongside the existing scopes. Review the additional permissions before consenting. Omit `playlist_id` to skip this step.
+
+Playlist assignment happens after upload. If `result.playlist.added` is false, the upload already completed. Use `result.platformPostId` to check the video and finish playlist assignment in Studio. Repeating the upload can create duplicates.
+
+Use Studio for related videos, Shorts remix permissions, comment moderation and monetization. This tool only configures new uploads.
 
 ## Agent Surfaces
 

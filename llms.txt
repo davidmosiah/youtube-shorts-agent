@@ -14,7 +14,7 @@ Core tools:
 - youtube_capabilities — supported uploads, max file size, regions
 - youtube_privacy_audit — what is logged locally vs sent to YouTube
 - youtube_oauth_authorize_url — generates the consent URL for the user
-- youtube_upload_short — uploads a short with title, description, tags, visibility
+- youtube_upload_short — uploads a short with title, description, tags, visibility and optional Studio settings (see examples/studio-upload.json). Review result.preview in dry runs. Scheduling requires private visibility and a future publish_at. Playlist writes require extra consent. If result.playlist.added is false, do not re-upload.
 - youtube_list_recent_videos — lists recent uploads for confirmation
 
 OAuth env vars:

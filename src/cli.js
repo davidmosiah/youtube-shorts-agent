@@ -5,6 +5,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { cliSettings } from './services/upload-settings.js';
 import { YouTubeOfficialAdapter } from './adapters/youtube-official.js';
 import { getConfig, persistEnvValues } from './config.js';
 import { buildAgentManifest, buildConnectionStatus, buildPrivacyAudit, formatMarkdown } from './services/agent-surfaces.js';
@@ -132,6 +133,7 @@ function buildUploadJob(args) {
   if (!title && !caption) throw new Error('Missing --title or --caption');
   const metadata = {
     ...readJson(args.metadata, {}),
+    ...cliSettings(args),
     title,
     youtube_title: title || caption.slice(0, 100),
     youtube_tags: asArray(args.tags),
@@ -159,7 +161,7 @@ function help() {
       'youtube-shorts-agent doctor',
       'youtube-shorts-agent manifest --client codex',
       'youtube-shorts-agent auth-url --redirect-uri http://localhost:8787/callback',
-      'youtube-shorts-agent upload-short --video ./short.mp4 --title "Launch title" --caption-file copy.txt',
+      'youtube-shorts-agent upload-short --video ./short.mp4 --title "Launch title" --caption-file copy.txt --privacy private --made-for-kids false',
       'youtube-shorts-agent list-recent --max-results 10'
     ],
     safety: 'Dry-run is enabled by default. Set YOUTUBE_DRY_RUN=false only after doctor is clean.'

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { readUploadSettings } from '../services/upload-settings.js';
 
 const VIDEO_EXTENSIONS = new Set(['.mp4', '.mov', '.m4v', '.webm']);
 
@@ -11,8 +12,15 @@ export class YouTubeOfficialAdapter {
   }
 
   async publishDraft(job) {
+    const settings = readUploadSettings(job.metadata, this.#resolvePrivacyStatus(job));
+    const notifySubscribers = settings.notify_subscribers ?? Boolean(this.cfg.notifySubscribers);
     if (this.cfg.dryRun) {
       return {
+        preview: {
+          metadata: this.#buildMetadata(job, settings),
+          notifySubscribers,
+          playlistId: settings.playlist_id
+        },
         provider: 'youtube_official',
         platformPostId: `dryrun_${Date.now()}`,
         releaseUrl: 'https://www.youtube.com',
@@ -25,13 +33,13 @@ export class YouTubeOfficialAdapter {
 
     const filePath = job.mediaPaths[0];
     const stat = fs.statSync(filePath);
-    const metadata = this.#buildMetadata(job);
+    const metadata = this.#buildMetadata(job, settings);
 
     const location = await this.#initResumableUpload({
       metadata,
       filePath,
       size: stat.size,
-      notifySubscribers: this.#resolveNotifySubscribers(job)
+      notifySubscribers
     });
 
     const data = await this.#uploadVideoFile({
@@ -42,12 +50,37 @@ export class YouTubeOfficialAdapter {
     });
 
     const videoId = data?.id || null;
+    const playlist = settings.playlist_id
+      ? await this.#addToPlaylist(settings.playlist_id, videoId)
+      : undefined;
     return {
       provider: 'youtube_official',
+      ...(playlist && { playlist }),
       platformPostId: videoId,
       releaseUrl: videoId ? `https://www.youtube.com/watch?v=${videoId}` : '',
       raw: data
     };
+  }
+
+  async #addToPlaylist(playlistId, videoId) {
+    const failure = {
+      playlistId, added: false,
+      warning: 'Upload completed. Check the playlist in Studio before retrying playlist assignment. Do not re-upload.'
+    };
+    if (!videoId) return failure;
+    const url = new URL('/youtube/v3/playlistItems?part=snippet', this.cfg.baseUrl);
+    try {
+      await this.#request(url.toString(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId } }
+        })
+      });
+      return { playlistId, added: true };
+    } catch {
+      return failure;
+    }
   }
 
   async listRecentVideos({ maxResults = 10 } = {}) {
@@ -114,7 +147,7 @@ export class YouTubeOfficialAdapter {
     }
   }
 
-  #buildMetadata(job) {
+  #buildMetadata(job, settings) {
     const title = this.#resolveTitle(job);
     const description = this.#resolveDescription(job);
     const tags = this.#extractTags(job);
@@ -122,16 +155,28 @@ export class YouTubeOfficialAdapter {
       snippet: {
         title,
         description,
-        categoryId: String(job.metadata?.youtube_category_id || this.cfg.categoryId || '20'),
+        categoryId: String(settings.category_id || this.cfg.categoryId || '20'),
+        defaultLanguage: settings.default_language,
+        defaultAudioLanguage: settings.default_audio_language,
         ...(tags.length ? { tags } : {})
       },
       status: {
         privacyStatus: this.#resolvePrivacyStatus(job),
-        selfDeclaredMadeForKids: Boolean(job.metadata?.youtube_made_for_kids || false),
+        selfDeclaredMadeForKids: settings.made_for_kids ?? false,
+        publishAt: settings.publish_at,
+        license: settings.license,
+        embeddable: settings.embeddable,
+        publicStatsViewable: settings.public_stats_viewable,
         containsSyntheticMedia: Boolean(
           job.metadata?.youtube_contains_synthetic_media ?? true
         )
-      }
+      },
+      ...(settings.recording_date && {
+        recordingDetails: { recordingDate: settings.recording_date }
+      }),
+      ...(settings.paid_product_placement !== undefined && {
+        paidProductPlacementDetails: { hasPaidProductPlacement: settings.paid_product_placement }
+      })
     };
   }
 
@@ -173,13 +218,6 @@ export class YouTubeOfficialAdapter {
     ).trim().toLowerCase();
   }
 
-  #resolveNotifySubscribers(job) {
-    if (typeof job.metadata?.youtube_notify_subscribers === 'boolean') {
-      return job.metadata.youtube_notify_subscribers;
-    }
-    return Boolean(this.cfg.notifySubscribers);
-  }
-
   #isShort(job) {
     const duration = Number(job.metadata?.video_duration_sec || 0);
     const ratio = String(job.metadata?.video_aspect_ratio || '').trim();
@@ -189,7 +227,7 @@ export class YouTubeOfficialAdapter {
   async #initResumableUpload({ metadata, filePath, size, notifySubscribers }) {
     const url = new URL(this.cfg.endpoints.videosInsert, this.cfg.baseUrl);
     url.searchParams.set('uploadType', 'resumable');
-    url.searchParams.set('part', 'snippet,status');
+    url.searchParams.set('part', Object.keys(metadata).join(','));
     url.searchParams.set('notifySubscribers', String(Boolean(notifySubscribers)));
 
     const res = await this.#request(url.toString(), {

@@ -9,6 +9,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
+import { settingsMetadata, uploadSettings } from './services/upload-settings.js';
 import { YouTubeOfficialAdapter } from './adapters/youtube-official.js';
 import { getConfig, persistEnvValues } from './config.js';
 import { runCliCommand } from './cli.js';
@@ -114,6 +115,7 @@ function registerTools(server) {
     title: 'Upload YouTube Short',
     description: 'Upload one vertical video as a YouTube Short. Dry-run is enabled by default; live mode requires YOUTUBE_DRY_RUN=false.',
     inputSchema: {
+      ...uploadSettings,
       video_path: z.string(),
       title: z.string(),
       caption: z.string().default(''),
@@ -135,6 +137,7 @@ function registerTools(server) {
         targetUrl: '',
         mediaPaths: [params.video_path],
         metadata: {
+          ...settingsMetadata(params),
           title: params.title,
           youtube_title: params.title,
           youtube_tags: params.tags,
