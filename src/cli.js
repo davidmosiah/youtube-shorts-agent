@@ -5,6 +5,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { cliSettings } from './services/upload-settings.js';
 import { YouTubeOfficialAdapter } from './adapters/youtube-official.js';
 import { getConfig, persistEnvValues } from './config.js';
 import { buildAgentManifest, buildConnectionStatus, buildPrivacyAudit, formatMarkdown } from './services/agent-surfaces.js';
@@ -130,13 +131,25 @@ function buildUploadJob(args) {
   const title = String(args.title || '').trim();
   const caption = readText(args, 'caption') || title;
   if (!title && !caption) throw new Error('Missing --title or --caption');
+  const extra = readJson(args.metadata, {});
+  // Legacy metadata must never silently schedule a release or change a playlist.
+  for (const key of ['publish_at', 'playlist_id', 'notify_subscribers']) {
+    if (Object.hasOwn(extra, 'youtube_' + key)) {
+      throw new Error('Use the explicit --' + key.replaceAll('_', '-') + ' flag');
+    }
+  }
+  const synthetic = args['contains-synthetic-media'] ?? true;
+  if (![true, false, 'true', 'false'].includes(synthetic)) {
+    throw new Error('Expected true or false for --contains-synthetic-media');
+  }
   const metadata = {
-    ...readJson(args.metadata, {}),
+    ...extra,
+    ...cliSettings(args),
     title,
     youtube_title: title || caption.slice(0, 100),
     youtube_tags: asArray(args.tags),
     youtube_privacy_status: String(args.privacy || args['privacy-status'] || '').trim() || undefined,
-    youtube_contains_synthetic_media: args['contains-synthetic-media'] === false ? false : true,
+    youtube_contains_synthetic_media: synthetic === true || synthetic === 'true',
     video_duration_sec: Number(args.duration || args['duration-sec'] || 0),
     video_aspect_ratio: String(args['aspect-ratio'] || '9:16')
   };
@@ -159,7 +172,7 @@ function help() {
       'youtube-shorts-agent doctor',
       'youtube-shorts-agent manifest --client codex',
       'youtube-shorts-agent auth-url --redirect-uri http://localhost:8787/callback',
-      'youtube-shorts-agent upload-short --video ./short.mp4 --title "Launch title" --caption-file copy.txt',
+      'youtube-shorts-agent upload-short --video ./short.mp4 --title "Launch title" --caption-file copy.txt --privacy private --made-for-kids false',
       'youtube-shorts-agent list-recent --max-results 10'
     ],
     safety: 'Dry-run is enabled by default. Set YOUTUBE_DRY_RUN=false only after doctor is clean.'

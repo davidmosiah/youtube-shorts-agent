@@ -1,0 +1,16 @@
+{
+  "video_path": "./short.mp4",
+  "title": "Lesson 1",
+  "privacy_status": "private",
+  "made_for_kids": false,
+  "category_id": "27",
+  "notify_subscribers": false,
+  "default_language": "en",
+  "default_audio_language": "en",
+  "license": "youtube",
+  "embeddable": true,
+  "public_stats_viewable": true,
+  "paid_product_placement": false,
+  "contains_synthetic_media": false,
+  "recording_date": "2025-01-01T00:00:00Z"
+}

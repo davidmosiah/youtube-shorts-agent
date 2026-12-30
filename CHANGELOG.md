@@ -1,8 +1,15 @@
+# Changelog
+
+## 0.2.0
+
+- Only an explicit `YOUTUBE_DRY_RUN=false` enables live requests. Uploads default to private. Check saved visibility overrides when upgrading.
+- Preview Studio settings, schedule a future public release from private visibility and optionally add the uploaded video to a playlist. Existing OAuth scopes stay unchanged.
+- Honor explicit synthetic-media declarations, validate visibility and keep playlist failures separate from completed uploads.
+- Update runtime dependencies, MCP error responses and server version reporting.
+
 ## 0.1.9 - 2026-08-29
 
 Skill layer ships in-package (`skill/SKILL.md`). MCP tools or `call <tool>`.
-
-# Changelog
 
 ## 0.1.8
 
