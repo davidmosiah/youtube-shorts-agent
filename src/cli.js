@@ -285,7 +285,7 @@ function isMainModule() {
   return fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 }
 
-if (isMainModule()) {
+export async function runCliMain() {
   try {
     const code = await runCliCommand();
     if (code === undefined) {
@@ -299,3 +299,5 @@ if (isMainModule()) {
     process.exitCode = 1;
   }
 }
+
+if (isMainModule()) await runCliMain();

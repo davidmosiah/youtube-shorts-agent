@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "youtube_shorts": {
-      "command": "npx",
-      "args": ["-y", "youtube-shorts-agent"]
+      "command": "node",
+      "args": ["/absolute/path/to/node_modules/youtube-shorts-agent/src/index.js"]
     }
   }
 }

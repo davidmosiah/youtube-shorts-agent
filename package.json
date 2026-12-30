@@ -5,7 +5,7 @@
   "description": "Agent-first YouTube Shorts upload CLI and MCP server with dry-run uploads, OAuth readiness and synthetic-media metadata.",
   "type": "module",
   "bin": {
-    "youtube-shorts-agent": "src/cli.js",
+    "youtube-shorts-agent": "src/bin.js",
     "youtube-shorts-mcp": "src/index.js"
   },
   "scripts": {

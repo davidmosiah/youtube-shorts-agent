@@ -43,17 +43,18 @@ Use it when an agent needs to prepare, validate or upload Shorts through the off
 - `youtube_upload_short` with `containsSyntheticMedia` support
 - `youtube_list_recent_videos` for lightweight post-upload checks
 
-## Install
+## Install 0.2.0
+
+Use Node.js 20 or newer. Start in an empty directory. The [GitHub release](https://github.com/davidmosiah/youtube-shorts-agent/releases/tag/v0.2.0) includes a package archive and `SHA256SUMS`. You can install the exact archive without relying on the npm `latest` tag.
 
 ```bash
-npm install -g youtube-shorts-agent
+npm install --ignore-scripts https://github.com/davidmosiah/youtube-shorts-agent/releases/download/v0.2.0/youtube-shorts-agent-0.2.0.tgz
+node ./node_modules/youtube-shorts-agent/src/cli.js doctor
 ```
 
-Or run directly:
+Check for `"dry_run": true` before a preview. Existing settings can explicitly select public visibility. Review your local config before any live action.
 
-```bash
-npm exec --yes --package=youtube-shorts-agent -- youtube-shorts-agent doctor
-```
+The examples below use the installed commands. For a local installation, run `node ./node_modules/youtube-shorts-agent/src/cli.js` for the CLI or `node ./node_modules/youtube-shorts-agent/src/index.js` for the MCP server. For a global install, download the same archive and run `npm install -g --ignore-scripts ./youtube-shorts-agent-0.2.0.tgz`.
 
 ## CLI
 
@@ -179,20 +180,20 @@ youtube-shorts-mcp
 Default is **stdio**. Optional Streamable HTTP — no session id, JSON responses, loopback only:
 
 ```bash
-npx -y -p youtube-shorts-agent youtube-shorts-mcp --http
+node ./node_modules/youtube-shorts-agent/src/index.js --http
 # GET  http://127.0.0.1:3032/health
 # POST http://127.0.0.1:3032/mcp   (sessionless)
 ```
 
 Env: `YOUTUBE_MCP_HOST`, `YOUTUBE_MCP_PORT`, `YOUTUBE_MCP_TRANSPORT=http`.
 
-Hermes-style config:
+Hermes example for a local archive installation. Replace the example path with the absolute path to your installed file. Running `youtube-shorts-agent` with no arguments starts stdio. Use `youtube-shorts-agent help` for the CLI commands.
 
 ```yaml
 mcp_servers:
   youtube_shorts:
-    command: npx
-    args: ["-y", "youtube-shorts-agent"]
+    command: node
+    args: ["/absolute/path/to/node_modules/youtube-shorts-agent/src/index.js"]
     sampling:
       enabled: false
 ```

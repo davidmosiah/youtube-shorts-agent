@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 - 2026-12-30
 
+- The package command starts MCP over stdio when invoked with no arguments. Use `youtube-shorts-agent help` to print the CLI commands. The explicit `youtube-shorts-mcp` entry point remains available.
 - Only an explicit `YOUTUBE_DRY_RUN=false` enables live requests. Uploads default to private. Check saved visibility overrides when upgrading.
 - Preview Studio settings, schedule a future public release from private visibility and optionally add the uploaded video to a playlist. Existing OAuth scopes stay unchanged.
 - Honor explicit synthetic-media declarations, validate visibility and keep playlist failures separate from completed uploads.

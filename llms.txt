@@ -5,13 +5,14 @@ Agent-first YouTube Shorts upload CLI and MCP server. OAuth-authenticated, dry-r
 Repository: https://github.com/davidmosiah/youtube-shorts-agent
 NPM: https://www.npmjs.com/package/youtube-shorts-agent
 Docs: https://github.com/davidmosiah/youtube-shorts-agent#readme
-Primary command: npm exec --yes --package=youtube-shorts-agent -- youtube-shorts-agent doctor
+Package archive for 0.2.0 (Node 20+): https://github.com/davidmosiah/youtube-shorts-agent/releases/download/v0.2.0/youtube-shorts-agent-0.2.0.tgz
+In an empty directory, run npm install --ignore-scripts with the archive URL.
+Primary command after local installation: node ./node_modules/youtube-shorts-agent/src/cli.js doctor
 MCP command: youtube-shorts-mcp
 
 Core tools:
 - youtube_agent_manifest — runtime contract, tool list, supported clients
-- youtube_connection_status — credentials present, token age, dry-run mode
-- youtube_capabilities — supported uploads, max file size, regions
+- youtube_connection_status — credential presence and dry-run mode
 - youtube_privacy_audit — what is logged locally vs sent to YouTube
 - youtube_oauth_authorize_url — generates the consent URL for the user
 - youtube_upload_short — uploads a short with title, description, tags, visibility and optional Studio settings (see examples/studio-upload.json). Review result.preview in dry runs. Scheduling requires private visibility and a future publish_at. Playlist writes require extra consent. If result.playlist.added is false, do not re-upload.
@@ -20,7 +21,7 @@ Core tools:
 OAuth env vars:
 - YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET — from Google Cloud Console (YouTube Data API v3)
 - YOUTUBE_REDIRECT_URI — must match exactly what you registered
-- YOUTUBE_TOKEN_PATH — defaults to ~/.youtube-shorts-agent/tokens.json
+- YOUTUBE_ACCESS_TOKEN and YOUTUBE_REFRESH_TOKEN — local OAuth configuration only
 - YOUTUBE_DRY_RUN=true — default; set to false to publish for real
 - YOUTUBE_PRIVACY_STATUS — default "private"; "public" or "unlisted" allowed
 
