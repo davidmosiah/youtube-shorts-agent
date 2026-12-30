@@ -30,7 +30,18 @@ function parseArgs(argv) {
       args._.push(item);
       continue;
     }
-    const key = item.slice(2);
+    const equals = item.indexOf('=');
+    const key = item.slice(2, equals < 0 ? undefined : equals);
+    if (key === 'privacy' || key === 'privacy-status') {
+      if (Object.hasOwn(args, 'privacy') || Object.hasOwn(args, 'privacy-status')) {
+        throw new Error('Specify upload visibility only once');
+      }
+    }
+    if (equals >= 0) {
+      if (Object.hasOwn(args, key)) throw new Error('Duplicate option');
+      args[key] = item.slice(equals + 1);
+      continue;
+    }
     const next = argv[i + 1];
     if (!next || next.startsWith('--')) {
       args[key] = true;
@@ -148,7 +159,7 @@ function buildUploadJob(args) {
     title,
     youtube_title: title || caption.slice(0, 100),
     youtube_tags: asArray(args.tags),
-    youtube_privacy_status: String(args.privacy || args['privacy-status'] || '').trim() || undefined,
+    youtube_privacy_status: args.privacy ?? args['privacy-status'],
     youtube_contains_synthetic_media: synthetic === true || synthetic === 'true',
     video_duration_sec: Number(args.duration || args['duration-sec'] || 0),
     video_aspect_ratio: String(args['aspect-ratio'] || '9:16')

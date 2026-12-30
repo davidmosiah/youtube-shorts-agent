@@ -151,3 +151,18 @@ test('CLI requires explicit flags for publication side effects and honors the sy
   assert.equal(JSON.parse(call('--contains-synthetic-media', 'false')).result.preview.metadata.status.containsSyntheticMedia, false);
   assert.throws(() => call('--contains-synthetic-media', 'flase'), /Expected true or false/);
 });
+
+test('invalid explicit visibility cannot fall back to a public environment', t => {
+  const cwd = tempDir(t);
+  const run = (...options) => execFileSync(process.execPath, [
+    fileURLToPath(new URL('../src/cli.js', import.meta.url)),
+    'upload-short', '--video', 'fixture.mp4', '--title', 'Sample', ...options
+  ], { cwd, env: { YOUTUBE_DRY_RUN: 'true', YOUTUBE_PRIVACY_STATUS: 'public' }, stdio: 'pipe' });
+  for (const options of [
+    ['--privacy', ' '], ['--privacy-status', ''], ['--privacy='], ['--privacy'],
+    ['--privacy', 'private', '--privacy-status', 'public'], ['--privacy=private', '--privacy=public']
+  ]) assert.throws(() => run(...options), /visibility/);
+  assert.equal(JSON.parse(run('--privacy=private')).result.raw.privacyStatus, 'private');
+  assert.equal(JSON.parse(run('--privacy-status', ' Unlisted ')).result.raw.privacyStatus, 'unlisted');
+  assert.equal(JSON.parse(run()).result.raw.privacyStatus, 'public');
+});
