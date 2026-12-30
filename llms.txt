@@ -22,7 +22,7 @@ OAuth env vars:
 - YOUTUBE_REDIRECT_URI — must match exactly what you registered
 - YOUTUBE_TOKEN_PATH — defaults to ~/.youtube-shorts-agent/tokens.json
 - YOUTUBE_DRY_RUN=true — default; set to false to publish for real
-- YOUTUBE_PRIVACY_MODE — default "private"; "public" or "unlisted" allowed
+- YOUTUBE_PRIVACY_STATUS — default "private"; "public" or "unlisted" allowed
 
 Workflow for agents:
 1. Call youtube_connection_status before any upload to verify credentials.

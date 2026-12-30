@@ -1,3 +1,5 @@
+import { isDryRun } from '../config.js';
+
 export const SUPPORTED_CLIENTS = ['generic', 'claude', 'codex', 'cursor', 'windsurf', 'hermes', 'openclaw'];
 
 function safeClient(client = 'generic') {
@@ -6,12 +8,6 @@ function safeClient(client = 'generic') {
 
 function present(env, key) {
   return Boolean(String(env?.[key] || '').trim());
-}
-
-function enabled(env, key, fallback = false) {
-  const value = env?.[key];
-  if (value === undefined || value === null || value === '') return fallback;
-  return ['1', 'true', 'yes', 'on'].includes(String(value).toLowerCase());
 }
 
 export function buildAgentManifest({ client = 'generic' } = {}) {
@@ -56,7 +52,7 @@ export function buildConnectionStatus({ env = process.env } = {}) {
     access_token: present(env, 'YOUTUBE_ACCESS_TOKEN'),
     refresh_token: present(env, 'YOUTUBE_REFRESH_TOKEN')
   };
-  const dryRun = enabled(env, 'YOUTUBE_DRY_RUN', true);
+  const dryRun = isDryRun(env);
   const missing = [];
   if (!configured.oauth_client) missing.push('YOUTUBE_OAUTH_CLIENT');
   if (!configured.access_token) missing.push('YOUTUBE_ACCESS_TOKEN');

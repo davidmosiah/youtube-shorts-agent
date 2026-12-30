@@ -16,7 +16,7 @@ export class YouTubeOfficialAdapter {
         provider: 'youtube_official',
         platformPostId: `dryrun_${Date.now()}`,
         releaseUrl: 'https://www.youtube.com',
-        raw: { dryRun: true, jobId: job.id }
+        raw: { dryRun: true, jobId: job.id, privacyStatus: this.#resolvePrivacyStatus(job) }
       };
     }
 
@@ -169,7 +169,7 @@ export class YouTubeOfficialAdapter {
 
   #resolvePrivacyStatus(job) {
     return String(
-      job.metadata?.youtube_privacy_status || this.cfg.privacyStatus || 'public'
+      job.metadata?.youtube_privacy_status || this.cfg.privacyStatus || 'private'
     ).trim().toLowerCase();
   }
 
