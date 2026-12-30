@@ -24,7 +24,7 @@
 </p>
 
 > ⭐ **If this agent-first tool helps your workflow, please star the repo.** Stars make this tooling easier for other builders to discover and help Delx keep shipping open infrastructure.<br>
-> 🧱 Part of the [Delx agent stack](https://github.com/davidmosiah) &mdash; 15 open-source MCP servers across **body, reach and coordination**.
+> 🧱 Part of the [Delx agent stack](https://github.com/davidmosiah) · tools for wellness, publishing and agent infrastructure.
 
 ---
 
@@ -42,6 +42,10 @@ Use it when an agent needs to prepare, validate or upload Shorts through the off
 - `youtube_oauth_authorize_url` with local PKCE session storage
 - `youtube_upload_short` with `containsSyntheticMedia` support
 - `youtube_list_recent_videos` for lightweight post-upload checks
+
+## Explore the MCP tools
+
+Review the upload and connection tools on [Glama](https://glama.ai/mcp/servers/davidmosiah/youtube-shorts-agent) or [PulseMCP](https://www.pulsemcp.com/servers/davidmosiah-youtube-shorts). Use the local dry run before connecting a channel.
 
 ## Install 0.2.0
 
@@ -294,4 +298,3 @@ npm run check
 - 🐛 **Bug reports / feature requests** — [GitHub Issues](https://github.com/davidmosiah/youtube-shorts-agent/issues)
 - 🐦 **Updates** — [@delx369](https://x.com/delx369) on X
 - 🌐 **Site** — [wellness.delx.ai](https://wellness.delx.ai)
-
