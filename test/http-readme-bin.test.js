@@ -20,11 +20,12 @@ test('README HTTP command maps to the MCP bin (index.js), not the CLI', () => {
   assert.equal(pkgName, pkg.name);
   assert.equal(pkg.bin[bin], 'src/index.js');
   assert.notEqual(pkg.bin[pkg.name], 'src/index.js');
-  assert.match(pkg.bin[pkg.name], /cli\.js$/);
+  assert.equal(pkg.bin[pkg.name], 'src/bin.js');
+  assert.ok(readme.includes(`node ./node_modules/${pkg.name}/${pkg.bin[bin]} --http`));
 });
 
 test('CLI --http does not start HTTP MCP', async () => {
-  const child = spawn(process.execPath, [join(root, 'src/cli.js'), '--http'], {
+  const child = spawn(process.execPath, [join(root, pkg.bin[pkg.name]), '--http'], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe']
   });

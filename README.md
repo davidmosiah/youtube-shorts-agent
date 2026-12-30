@@ -185,6 +185,14 @@ node ./node_modules/youtube-shorts-agent/src/index.js --http
 # POST http://127.0.0.1:3032/mcp   (sessionless)
 ```
 
+From the same directory after installing the archive, you can also select the MCP binary explicitly. This command requires the local package for 0.2.0 behavior.
+
+```bash
+npx -y -p youtube-shorts-agent youtube-shorts-mcp --http
+```
+
+Keep the HTTP server on loopback. For the CLI use `youtube-shorts-agent help`. Use `youtube-shorts-mcp` for HTTP.
+
 Env: `YOUTUBE_MCP_HOST`, `YOUTUBE_MCP_PORT`, `YOUTUBE_MCP_TRANSPORT=http`.
 
 Hermes example for a local archive installation. Replace the example path with the absolute path to your installed file. Running `youtube-shorts-agent` with no arguments starts stdio. Use `youtube-shorts-agent help` for the CLI commands.
